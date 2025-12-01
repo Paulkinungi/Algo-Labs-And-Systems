@@ -4,50 +4,62 @@ import json
 from datetime import datetime
 from collections import defaultdict, deque
 import pandas as pd
+from binance.client import Client
+from binance.enums import *
 
-class AbsorptionStrategy:
+class AbsorptionAutoTrader:
     """
-    Absorption Trading Strategy:
-    
-    BULLISH ABSORPTION:
-    - Candle 1: Heavy ask volume (sellers) but many bid strikes with 0 or minimal volume
-    - Candle 2: Price moves up (bullish close) despite heavy selling
-    - Entry: BUY at candle 2 close
-    - SL: Below candle 1 low (absorption candle) + 2% buffer
-    - TP: 1:3 R:R
-    
-    BEARISH ABSORPTION:
-    - Candle 1: Heavy bid volume (buyers) but many ask strikes with 0 or minimal volume
-    - Candle 2: Price moves down (bearish close) despite heavy buying
-    - Entry: SELL at candle 2 close
-    - SL: Above candle 1 high (absorption candle) + 2% buffer
-    - TP: 1:3 R:R
+    Full Automated Absorption Trading System with:
+    - Pattern detection
+    - Automatic trade execution
+    - Position tracking
+    - Risk management
+    - Performance monitoring
     """
     
-    def __init__(self, symbol='BTCUSDT', timeframe='15m', risk_reward=3.0):
-        self.symbol = symbol.lower()
+    def __init__(self, api_key, api_secret, symbol='BTCUSDT', timeframe='15m', 
+                 risk_reward=3.0, position_size_usd=100, mode='PAPER'):
+        
+        # Binance API setup
+        self.client = Client(api_key, api_secret)
+        self.symbol = symbol.upper()
+        self.symbol_lower = symbol.lower()
         self.timeframe = timeframe
         self.risk_reward = risk_reward
+        self.position_size_usd = position_size_usd
+        self.mode = mode  # 'PAPER' or 'LIVE'
+        
+        # WebSocket URL
         self.base_url = "wss://stream.binance.com:9443/ws"
         
-        # Candle history (need 2 candles for pattern)
-        self.candle_history = deque(maxlen=3)
+        # Trading state
+        self.open_positions = {}  # Track all open positions
+        self.closed_trades = []   # History of closed trades
+        self.pending_orders = {}  # Orders waiting to be filled
         
-        # Current candle collection
+        # Candle data
+        self.candle_history = deque(maxlen=3)
         self.current_candle = self.init_candle_data()
         
-        # Active signals
-        self.signals = []
+        # Performance tracking
+        self.total_trades = 0
+        self.winning_trades = 0
+        self.losing_trades = 0
+        self.total_pnl = 0.0
         
         # Absorption thresholds
-        self.VOLUME_MULTIPLIER = 3.0  # One side must be 3x the other
-        self.ZERO_STRIKE_THRESHOLD = 0.3  # 30% of strikes must be zero/minimal
-        self.MINIMAL_VOLUME_THRESHOLD = 0.05  # < 5% of opposite side avg
-        self.MIN_ZERO_STRIKES = 2  # Minimum strikes with zero volume
+        self.VOLUME_MULTIPLIER = 3.0
+        self.ZERO_STRIKE_THRESHOLD = 0.3
+        self.MINIMAL_VOLUME_THRESHOLD = 0.05
+        self.MIN_ZERO_STRIKES = 2
         
-        # Price rounding
-        self.tick_size = 1.0  # $1 for BTC
-    
+        self.tick_size = 1.0
+        
+        print(f"🤖 Absorption Auto-Trader Initialized")
+        print(f"   Mode: {self.mode}")
+        print(f"   Symbol: {self.symbol}")
+        print(f"   Position Size: ${self.position_size_usd}")
+        
     def init_candle_data(self):
         """Initialize candle data structure"""
         return {
@@ -64,7 +76,7 @@ class AbsorptionStrategy:
     
     def get_stream_url(self):
         """Generate WebSocket URL"""
-        return f"{self.base_url}/{self.symbol}@trade/{self.symbol}@kline_{self.timeframe}"
+        return f"{self.base_url}/{self.symbol_lower}@trade/{self.symbol_lower}@kline_{self.timeframe}"
     
     def round_to_strike(self, price):
         """Round price to strike level"""
@@ -88,10 +100,10 @@ class AbsorptionStrategy:
         
         level = self.current_candle['price_levels'][strike]
         
-        if is_buyer_maker:  # Aggressive sell
+        if is_buyer_maker:
             level['ask_volume'] += quantity
             level['ask_trades'] += 1
-        else:  # Aggressive buy
+        else:
             level['bid_volume'] += quantity
             level['bid_trades'] += 1
     
@@ -102,22 +114,17 @@ class AbsorptionStrategy:
         
         trades = self.current_candle['trades']
         
-        # Price action
         prices = [t['price'] for t in trades]
         open_price = prices[0]
         close_price = prices[-1]
         high_price = max(prices)
         low_price = min(prices)
         
-        # Volumes
         bid_volume = sum(t['quantity'] for t in trades if not t['is_sell'])
         ask_volume = sum(t['quantity'] for t in trades if t['is_sell'])
-        total_volume = bid_volume + ask_volume
         
-        # Delta
         delta = bid_volume - ask_volume
         
-        # Strike levels
         strike_levels = []
         for strike, data in self.current_candle['price_levels'].items():
             strike_levels.append({
@@ -130,7 +137,6 @@ class AbsorptionStrategy:
         
         strike_levels.sort(key=lambda x: x['strike'], reverse=True)
         
-        # Absorption detection
         absorption = self.detect_absorption(strike_levels, bid_volume, ask_volume)
         
         return {
@@ -143,20 +149,13 @@ class AbsorptionStrategy:
             'is_bearish': close_price < open_price,
             'bid_volume': bid_volume,
             'ask_volume': ask_volume,
-            'total_volume': total_volume,
             'delta': delta,
             'strike_levels': strike_levels,
             'absorption': absorption
         }
     
     def detect_absorption(self, strike_levels, bid_volume, ask_volume):
-        """
-        Detect absorption patterns
-        
-        Returns:
-        - bullish_absorption: Heavy selling absorbed
-        - bearish_absorption: Heavy buying absorbed
-        """
+        """Detect absorption patterns"""
         if not strike_levels:
             return {
                 'bullish_absorption': False,
@@ -165,40 +164,31 @@ class AbsorptionStrategy:
             }
         
         total_strikes = len(strike_levels)
-        
-        # Count zero volume strikes
         bid_zero = sum(1 for s in strike_levels if s['bid_volume'] == 0)
         ask_zero = sum(1 for s in strike_levels if s['ask_volume'] == 0)
         
-        # Calculate averages
         avg_bid = sum(s['bid_volume'] for s in strike_levels) / total_strikes
         avg_ask = sum(s['ask_volume'] for s in strike_levels) / total_strikes
         
-        # Count minimal volume strikes
         bid_minimal = sum(1 for s in strike_levels 
                          if s['bid_volume'] < avg_ask * self.MINIMAL_VOLUME_THRESHOLD)
         ask_minimal = sum(1 for s in strike_levels 
                          if s['ask_volume'] < avg_bid * self.MINIMAL_VOLUME_THRESHOLD)
         
-        # Weak ratios
         bid_weak_ratio = (bid_zero + bid_minimal) / total_strikes
         ask_weak_ratio = (ask_zero + ask_minimal) / total_strikes
         
-        # BULLISH ABSORPTION CHECK
-        # Heavy ask volume (sellers) + weak/zero bid strikes
         bullish_conditions = [
-            ask_volume > bid_volume * self.VOLUME_MULTIPLIER,  # 3x more sellers
-            bid_weak_ratio >= self.ZERO_STRIKE_THRESHOLD,  # 30%+ weak bid strikes
-            bid_zero >= self.MIN_ZERO_STRIKES  # At least 2 zero bid strikes
+            ask_volume > bid_volume * self.VOLUME_MULTIPLIER,
+            bid_weak_ratio >= self.ZERO_STRIKE_THRESHOLD,
+            bid_zero >= self.MIN_ZERO_STRIKES
         ]
         bullish_absorption = all(bullish_conditions)
         
-        # BEARISH ABSORPTION CHECK
-        # Heavy bid volume (buyers) + weak/zero ask strikes
         bearish_conditions = [
-            bid_volume > ask_volume * self.VOLUME_MULTIPLIER,  # 3x more buyers
-            ask_weak_ratio >= self.ZERO_STRIKE_THRESHOLD,  # 30%+ weak ask strikes
-            ask_zero >= self.MIN_ZERO_STRIKES  # At least 2 zero ask strikes
+            bid_volume > ask_volume * self.VOLUME_MULTIPLIER,
+            ask_weak_ratio >= self.ZERO_STRIKE_THRESHOLD,
+            ask_zero >= self.MIN_ZERO_STRIKES
         ]
         bearish_absorption = all(bearish_conditions)
         
@@ -210,34 +200,27 @@ class AbsorptionStrategy:
                 'ask_zero_strikes': ask_zero,
                 'bid_weak_ratio': round(bid_weak_ratio, 3),
                 'ask_weak_ratio': round(ask_weak_ratio, 3),
-                'volume_ratio': round(ask_volume / bid_volume, 2) if bid_volume > 0 else 999.99,
                 'bid_volume': round(bid_volume, 4),
                 'ask_volume': round(ask_volume, 4)
             }
         }
     
     def check_trade_setup(self):
-        """
-        Check for valid absorption trade setup
-        Requires 2 candles: Setup (absorption) + Confirmation
-        """
+        """Check for valid absorption trade setup"""
         if len(self.candle_history) < 2:
             return None
         
-        setup_candle = self.candle_history[-2]  # Absorption candle
-        conf_candle = self.candle_history[-1]   # Confirmation candle
+        setup_candle = self.candle_history[-2]
+        conf_candle = self.candle_history[-1]
         
         # BULLISH ABSORPTION SETUP
         if (setup_candle['absorption']['bullish_absorption'] and 
             conf_candle['is_bullish']):
             
             entry = conf_candle['close']
-            
-            # Stop Loss: Below absorption candle low + 2% buffer
             candle_range = setup_candle['high'] - setup_candle['low']
             buffer = candle_range * 0.02
             stop_loss = setup_candle['low'] - buffer
-            
             risk = entry - stop_loss
             take_profit = entry + (risk * self.risk_reward)
             
@@ -248,9 +231,6 @@ class AbsorptionStrategy:
                 'stop_loss': round(stop_loss, 2),
                 'take_profit': round(take_profit, 2),
                 'risk': round(risk, 2),
-                'reward': round(risk * self.risk_reward, 2),
-                'risk_pct': round((risk / entry) * 100, 2),
-                'reward_pct': round((risk * self.risk_reward / entry) * 100, 2),
                 'setup_candle': setup_candle,
                 'confirmation_candle': conf_candle,
                 'timestamp': datetime.now().isoformat()
@@ -261,12 +241,9 @@ class AbsorptionStrategy:
               conf_candle['is_bearish']):
             
             entry = conf_candle['close']
-            
-            # Stop Loss: Above absorption candle high + 2% buffer
             candle_range = setup_candle['high'] - setup_candle['low']
             buffer = candle_range * 0.02
             stop_loss = setup_candle['high'] + buffer
-            
             risk = stop_loss - entry
             take_profit = entry - (risk * self.risk_reward)
             
@@ -277,9 +254,6 @@ class AbsorptionStrategy:
                 'stop_loss': round(stop_loss, 2),
                 'take_profit': round(take_profit, 2),
                 'risk': round(risk, 2),
-                'reward': round(risk * self.risk_reward, 2),
-                'risk_pct': round((risk / entry) * 100, 2),
-                'reward_pct': round((risk * self.risk_reward / entry) * 100, 2),
                 'setup_candle': setup_candle,
                 'confirmation_candle': conf_candle,
                 'timestamp': datetime.now().isoformat()
@@ -287,68 +261,267 @@ class AbsorptionStrategy:
         
         return None
     
-    def display_signal(self, signal):
-        """Display trade signal"""
+    def calculate_position_size(self, entry_price, stop_loss):
+        """Calculate position size based on risk"""
+        risk_per_trade = abs(entry_price - stop_loss)
+        quantity = self.position_size_usd / entry_price
+        
+        # Get symbol info for min/max quantities
+        try:
+            symbol_info = self.client.get_symbol_info(self.symbol)
+            filters = {f['filterType']: f for f in symbol_info['filters']}
+            
+            min_qty = float(filters['LOT_SIZE']['minQty'])
+            max_qty = float(filters['LOT_SIZE']['maxQty'])
+            step_size = float(filters['LOT_SIZE']['stepSize'])
+            
+            # Round to step size
+            quantity = round(quantity / step_size) * step_size
+            quantity = max(min_qty, min(quantity, max_qty))
+            
+        except Exception as e:
+            print(f"⚠️  Error getting symbol info: {e}")
+            quantity = round(quantity, 6)
+        
+        return quantity
+    
+    def execute_trade(self, signal):
+        """Execute trade (PAPER or LIVE)"""
+        
         print(f"\n{'='*100}")
-        print(f"🎯 ABSORPTION TRADE SIGNAL")
+        print(f"🎯 EXECUTING TRADE: {signal['type']}")
         print(f"{'='*100}")
-        print(f"Type: {signal['type']}")
+        
+        entry = signal['entry']
+        stop_loss = signal['stop_loss']
+        take_profit = signal['take_profit']
+        
+        # Calculate position size
+        quantity = self.calculate_position_size(entry, stop_loss)
+        
         print(f"Direction: {signal['direction']}")
-        print(f"Time: {signal['timestamp']}")
+        print(f"Entry: ${entry:.2f}")
+        print(f"Stop Loss: ${stop_loss:.2f}")
+        print(f"Take Profit: ${take_profit:.2f}")
+        print(f"Quantity: {quantity} {self.symbol}")
+        print(f"Position Value: ${quantity * entry:.2f}")
         
-        print(f"\n💹 TRADE PARAMETERS:")
-        print(f"  Entry: ${signal['entry']:.2f}")
-        print(f"  Stop Loss: ${signal['stop_loss']:.2f} (-{signal['risk_pct']:.2f}%)")
-        print(f"  Take Profit: ${signal['take_profit']:.2f} (+{signal['reward_pct']:.2f}%)")
-        print(f"  Risk: ${signal['risk']:.2f}")
-        print(f"  Reward: ${signal['reward']:.2f}")
-        print(f"  R:R = 1:{self.risk_reward}")
-        
-        setup = signal['setup_candle']
-        conf = signal['confirmation_candle']
-        
-        print(f"\n📊 SETUP CANDLE (Absorption):")
-        print(f"  Time: {setup['timestamp']}")
-        print(f"  OHLC: {setup['open']:.2f} / {setup['high']:.2f} / {setup['low']:.2f} / {setup['close']:.2f}")
-        print(f"  Bid Volume: {setup['bid_volume']:.4f}")
-        print(f"  Ask Volume: {setup['ask_volume']:.4f}")
-        print(f"  Delta: {setup['delta']:.4f}")
-        
-        details = setup['absorption']['details']
-        print(f"\n🔍 ABSORPTION DETAILS:")
-        print(f"  Bid Zero Strikes: {details['bid_zero_strikes']}")
-        print(f"  Ask Zero Strikes: {details['ask_zero_strikes']}")
-        print(f"  Bid Weak Ratio: {details['bid_weak_ratio']:.1%}")
-        print(f"  Ask Weak Ratio: {details['ask_weak_ratio']:.1%}")
-        print(f"  Volume Ratio: {details['volume_ratio']:.2f}x")
-        
-        print(f"\n✅ CONFIRMATION CANDLE:")
-        print(f"  Time: {conf['timestamp']}")
-        print(f"  OHLC: {conf['open']:.2f} / {conf['high']:.2f} / {conf['low']:.2f} / {conf['close']:.2f}")
-        print(f"  Direction: {'BULLISH ↗' if conf['is_bullish'] else 'BEARISH ↘'}")
-        print(f"  Delta: {conf['delta']:.4f}")
-        
-        print(f"\n💡 STOP LOSS LOGIC:")
-        if signal['direction'] == 'BUY':
-            print(f"  ✓ Placed below absorption candle low: ${setup['low']:.2f}")
-            print(f"  ✓ Buffer: 2% of candle range = ${signal['stop_loss'] - setup['low']:.2f}")
-            print(f"  ✓ Final SL: ${signal['stop_loss']:.2f}")
-            print(f"  ✓ Logic: If price breaks below, absorption failed")
-        else:
-            print(f"  ✓ Placed above absorption candle high: ${setup['high']:.2f}")
-            print(f"  ✓ Buffer: 2% of candle range = ${signal['stop_loss'] - setup['high']:.2f}")
-            print(f"  ✓ Final SL: ${signal['stop_loss']:.2f}")
-            print(f"  ✓ Logic: If price breaks above, absorption failed")
-        
-        print(f"\n⚠️  TRADE EXECUTION:")
-        print(f"  1. Enter {signal['direction']} at ${signal['entry']:.2f}")
-        print(f"  2. Place stop loss at ${signal['stop_loss']:.2f}")
-        print(f"  3. Set take profit at ${signal['take_profit']:.2f}")
-        print(f"  4. Position size based on ${signal['risk']:.2f} risk")
-        print(f"  5. Move SL to breakeven at 1:1 R:R")
-        print(f"  6. Consider taking 50% profit at 1:1.5 R:R")
+        if self.mode == 'PAPER':
+            # PAPER TRADING - Simulate order
+            order_id = f"PAPER_{datetime.now().timestamp()}"
+            
+            position = {
+                'order_id': order_id,
+                'signal': signal,
+                'entry_price': entry,
+                'stop_loss': stop_loss,
+                'take_profit': take_profit,
+                'quantity': quantity,
+                'direction': signal['direction'],
+                'entry_time': datetime.now().isoformat(),
+                'status': 'OPEN',
+                'current_pnl': 0.0
+            }
+            
+            self.open_positions[order_id] = position
+            print(f"\n✅ PAPER TRADE OPENED: {order_id}")
+            
+        elif self.mode == 'LIVE':
+            # LIVE TRADING - Real orders
+            try:
+                # Place market order
+                if signal['direction'] == 'BUY':
+                    order = self.client.create_order(
+                        symbol=self.symbol,
+                        side=SIDE_BUY,
+                        type=ORDER_TYPE_MARKET,
+                        quantity=quantity
+                    )
+                else:  # SELL
+                    order = self.client.create_order(
+                        symbol=self.symbol,
+                        side=SIDE_SELL,
+                        type=ORDER_TYPE_MARKET,
+                        quantity=quantity
+                    )
+                
+                order_id = order['orderId']
+                filled_price = float(order['fills'][0]['price']) if order['fills'] else entry
+                
+                # Place stop loss order
+                sl_order = self.client.create_order(
+                    symbol=self.symbol,
+                    side=SIDE_SELL if signal['direction'] == 'BUY' else SIDE_BUY,
+                    type=ORDER_TYPE_STOP_LOSS_LIMIT,
+                    quantity=quantity,
+                    stopPrice=stop_loss,
+                    price=stop_loss,
+                    timeInForce=TIME_IN_FORCE_GTC
+                )
+                
+                # Place take profit order
+                tp_order = self.client.create_order(
+                    symbol=self.symbol,
+                    side=SIDE_SELL if signal['direction'] == 'BUY' else SIDE_BUY,
+                    type=ORDER_TYPE_LIMIT,
+                    quantity=quantity,
+                    price=take_profit,
+                    timeInForce=TIME_IN_FORCE_GTC
+                )
+                
+                position = {
+                    'order_id': order_id,
+                    'signal': signal,
+                    'entry_price': filled_price,
+                    'stop_loss': stop_loss,
+                    'take_profit': take_profit,
+                    'quantity': quantity,
+                    'direction': signal['direction'],
+                    'entry_time': datetime.now().isoformat(),
+                    'status': 'OPEN',
+                    'sl_order_id': sl_order['orderId'],
+                    'tp_order_id': tp_order['orderId'],
+                    'current_pnl': 0.0
+                }
+                
+                self.open_positions[order_id] = position
+                print(f"\n✅ LIVE TRADE OPENED: {order_id}")
+                print(f"   Entry filled at: ${filled_price:.2f}")
+                print(f"   SL Order: {sl_order['orderId']}")
+                print(f"   TP Order: {tp_order['orderId']}")
+                
+            except Exception as e:
+                print(f"\n❌ ERROR PLACING LIVE ORDER: {e}")
+                return None
         
         print(f"{'='*100}\n")
+        
+        self.total_trades += 1
+        self.save_position(position)
+        
+        return position
+    
+    def update_positions(self, current_price):
+        """Update all open positions with current price"""
+        
+        for order_id, position in list(self.open_positions.items()):
+            entry = position['entry_price']
+            quantity = position['quantity']
+            direction = position['direction']
+            
+            # Calculate current P&L
+            if direction == 'BUY':
+                pnl = (current_price - entry) * quantity
+            else:  # SELL
+                pnl = (entry - current_price) * quantity
+            
+            position['current_pnl'] = round(pnl, 2)
+            
+            # Check if SL or TP hit (for paper trading)
+            if self.mode == 'PAPER':
+                if direction == 'BUY':
+                    if current_price <= position['stop_loss']:
+                        self.close_position(order_id, position['stop_loss'], 'STOP_LOSS')
+                    elif current_price >= position['take_profit']:
+                        self.close_position(order_id, position['take_profit'], 'TAKE_PROFIT')
+                else:  # SELL
+                    if current_price >= position['stop_loss']:
+                        self.close_position(order_id, position['stop_loss'], 'STOP_LOSS')
+                    elif current_price <= position['take_profit']:
+                        self.close_position(order_id, position['take_profit'], 'TAKE_PROFIT')
+    
+    def close_position(self, order_id, exit_price, reason):
+        """Close a position"""
+        
+        if order_id not in self.open_positions:
+            return
+        
+        position = self.open_positions[order_id]
+        entry = position['entry_price']
+        quantity = position['quantity']
+        direction = position['direction']
+        
+        # Calculate final P&L
+        if direction == 'BUY':
+            pnl = (exit_price - entry) * quantity
+        else:
+            pnl = (entry - exit_price) * quantity
+        
+        position['exit_price'] = exit_price
+        position['exit_time'] = datetime.now().isoformat()
+        position['final_pnl'] = round(pnl, 2)
+        position['exit_reason'] = reason
+        position['status'] = 'CLOSED'
+        
+        # Update stats
+        self.total_pnl += pnl
+        if pnl > 0:
+            self.winning_trades += 1
+        else:
+            self.losing_trades += 1
+        
+        # Move to closed trades
+        self.closed_trades.append(position)
+        del self.open_positions[order_id]
+        
+        print(f"\n{'='*80}")
+        print(f"🔒 POSITION CLOSED: {order_id}")
+        print(f"{'='*80}")
+        print(f"Direction: {direction}")
+        print(f"Entry: ${entry:.2f}")
+        print(f"Exit: ${exit_price:.2f}")
+        print(f"Reason: {reason}")
+        print(f"P&L: ${pnl:.2f} ({'✅ PROFIT' if pnl > 0 else '❌ LOSS'})")
+        print(f"{'='*80}\n")
+        
+        self.save_closed_trade(position)
+        self.display_performance()
+    
+    def display_open_positions(self):
+        """Display all open positions"""
+        if not self.open_positions:
+            return
+        
+        print(f"\n📊 OPEN POSITIONS ({len(self.open_positions)}):")
+        for order_id, pos in self.open_positions.items():
+            pnl_color = '🟢' if pos['current_pnl'] > 0 else '🔴' if pos['current_pnl'] < 0 else '⚪'
+            print(f"  {pnl_color} {pos['direction']} | Entry: ${pos['entry_price']:.2f} | "
+                  f"P&L: ${pos['current_pnl']:.2f}")
+    
+    def display_performance(self):
+        """Display trading performance"""
+        print(f"\n📈 PERFORMANCE SUMMARY:")
+        print(f"  Total Trades: {self.total_trades}")
+        print(f"  Winning: {self.winning_trades}")
+        print(f"  Losing: {self.losing_trades}")
+        
+        if self.total_trades > 0:
+            win_rate = (self.winning_trades / self.total_trades) * 100
+            print(f"  Win Rate: {win_rate:.1f}%")
+        
+        pnl_color = '🟢' if self.total_pnl > 0 else '🔴'
+        print(f"  Total P&L: {pnl_color} ${self.total_pnl:.2f}")
+    
+    def save_position(self, position):
+        """Save position to file"""
+        try:
+            with open('open_positions.json', 'w') as f:
+                json.dump(list(self.open_positions.values()), f, indent=2)
+        except Exception as e:
+            print(f"Error saving position: {e}")
+    
+    def save_closed_trade(self, trade):
+        """Save closed trade to file"""
+        try:
+            df = pd.DataFrame([trade])
+            try:
+                existing = pd.read_csv('closed_trades.csv')
+                df = pd.concat([existing, df], ignore_index=True)
+            except FileNotFoundError:
+                pass
+            df.to_csv('closed_trades.csv', index=False)
+        except Exception as e:
+            print(f"Error saving trade: {e}")
     
     def reset_candle(self):
         """Reset current candle"""
@@ -360,6 +533,10 @@ class AbsorptionStrategy:
         
         if 'e' in data and data['e'] == 'trade':
             self.process_trade(data)
+            
+            # Update positions with current price
+            current_price = float(data['p'])
+            self.update_positions(current_price)
         
         elif 'e' in data and data['e'] == 'kline':
             kline = data['k']
@@ -376,69 +553,37 @@ class AbsorptionStrategy:
                 candle_data = self.calculate_candle_data()
                 
                 if candle_data:
-                    # Add to history
                     self.candle_history.append(candle_data)
                     
-                    # Display absorption detection
                     if candle_data['absorption']['bullish_absorption']:
                         print(f"🔵 BULLISH ABSORPTION DETECTED")
-                        details = candle_data['absorption']['details']
-                        print(f"   Ask Volume: {details['ask_volume']:.4f} | Bid Volume: {details['bid_volume']:.4f}")
-                        print(f"   Bid Zero Strikes: {details['bid_zero_strikes']}")
-                        print(f"   Waiting for confirmation candle...")
                     
                     if candle_data['absorption']['bearish_absorption']:
                         print(f"🔴 BEARISH ABSORPTION DETECTED")
-                        details = candle_data['absorption']['details']
-                        print(f"   Bid Volume: {details['bid_volume']:.4f} | Ask Volume: {details['ask_volume']:.4f}")
-                        print(f"   Ask Zero Strikes: {details['ask_zero_strikes']}")
-                        print(f"   Waiting for confirmation candle...")
                     
                     # Check for trade setup
                     signal = self.check_trade_setup()
                     
                     if signal:
-                        self.display_signal(signal)
-                        self.signals.append(signal)
-                        
-                        # Export signal
-                        self.export_signal(signal)
+                        # Execute trade
+                        self.execute_trade(signal)
+                    
+                    # Display open positions
+                    self.display_open_positions()
                 
                 self.reset_candle()
-    
-    def export_signal(self, signal, filename='absorption_signals.json'):
-        """Export signal to JSON"""
-        try:
-            with open(filename, 'r') as f:
-                signals = json.load(f)
-        except FileNotFoundError:
-            signals = []
-        
-        signals.append(signal)
-        
-        with open(filename, 'w') as f:
-            json.dump(signals, f, indent=2)
-        
-        print(f"📁 Signal exported to {filename}")
     
     async def connect(self):
         """Connect to Binance"""
         url = self.get_stream_url()
         
-        print(f"🚀 ABSORPTION STRATEGY TRADING SYSTEM")
+        print(f"\n🚀 ABSORPTION AUTO-TRADER")
         print(f"{'='*100}")
-        print(f"Symbol: {self.symbol.upper()}")
-        print(f"Timeframe: {self.timeframe}")
+        print(f"Mode: {self.mode}")
+        print(f"Symbol: {self.symbol}")
+        print(f"Position Size: ${self.position_size_usd}")
         print(f"Risk:Reward: 1:{self.risk_reward}")
-        print(f"\n📖 STRATEGY:")
-        print(f"  BULLISH: Heavy selling + zero bid strikes → Price rises → BUY")
-        print(f"  BEARISH: Heavy buying + zero ask strikes → Price falls → SELL")
-        print(f"\n⚙️  THRESHOLDS:")
-        print(f"  Volume Multiplier: {self.VOLUME_MULTIPLIER}x")
-        print(f"  Zero Strike Threshold: {self.ZERO_STRIKE_THRESHOLD:.0%}")
-        print(f"  Min Zero Strikes: {self.MIN_ZERO_STRIKES}")
         print(f"{'='*100}\n")
-        print(f"Monitoring for absorption patterns...\n")
         
         async with websockets.connect(url) as ws:
             print(f"✓ Connected to Binance\n")
@@ -453,25 +598,34 @@ class AbsorptionStrategy:
 async def main():
     """Main entry point"""
     
-    # Configuration
+    # CONFIGURATION
+    API_KEY = 'your_api_key_here'  # Get from Binance
+    API_SECRET = 'your_api_secret_here'
+    
     symbol = 'BTCUSDT'
     timeframe = '15m'
     risk_reward = 3.0
+    position_size_usd = 100  # $ per trade
+    mode = 'PAPER'  # 'PAPER' or 'LIVE'
     
-    strategy = AbsorptionStrategy(
+    trader = AbsorptionAutoTrader(
+        api_key=API_KEY,
+        api_secret=API_SECRET,
         symbol=symbol,
         timeframe=timeframe,
-        risk_reward=risk_reward
+        risk_reward=risk_reward,
+        position_size_usd=position_size_usd,
+        mode=mode
     )
     
     try:
-        await strategy.connect()
+        await trader.connect()
     except KeyboardInterrupt:
-        print(f"\n\n🛑 Strategy stopped")
-        print(f"📊 Total signals generated: {len(strategy.signals)}")
+        print(f"\n\n🛑 Trader stopped")
+        trader.display_performance()
     except Exception as e:
         print(f"❌ Error: {e}")
 
 if __name__ == "__main__":
-    # Required: pip install websockets pandas
+    # Required: pip install python-binance websockets pandas
     asyncio.run(main())
