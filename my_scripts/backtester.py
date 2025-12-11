@@ -6,6 +6,7 @@ from collections import defaultdict, deque
 import gc
 import os
 from datetime import datetime
+import json  # <-- Added this import (was missing)
 
 
 class AbsorptionBacktester:
@@ -32,7 +33,7 @@ class AbsorptionBacktester:
         self.config_name = config_name
         self.timeframe_minutes = timeframe_minutes
         self.risk_reward = risk_reward
-        self.position_size_usd = position_usd
+        self.position_size_usd = position_size_usd
         self.tick_size = tick_size
 
         # State
@@ -44,7 +45,7 @@ class AbsorptionBacktester:
         self.trades = []
         self.open_positions = []
         self.total_pnl = 0.0
-        self.peak_equity = position_usd
+        self.peak_equity = self.position_size_usd  # <-- Fixed: was referencing undefined 'position_usd'
         self.max_drawdown = 0.0
         self.consecutive_losses = 0
 
@@ -93,7 +94,7 @@ class AbsorptionBacktester:
             return False
 
         if ts > 1e12:          # microseconds
-            threshold = self.timeframe_minutes * 60 *  1_000_000
+            threshold = self.timeframe_minutes * 60 * 1_000_000
         elif ts > 1e10:        # milliseconds
             threshold = self.timeframe_minutes * 60 * 1_000
         else:                  # seconds
@@ -293,7 +294,7 @@ def run_backtest():
             tick_size=0.1,
             timeframe_minutes=15,
             risk_reward=3.0,
-            position_usd=100,
+            position_size_usd=100,
             **{k: v for k, v in cfg.items() if k != 'name'}
         )
 
@@ -337,6 +338,7 @@ def run_backtest():
         gc.collect()
 
     # Print ranking
+        # Print ranking
     print("\n" + "="*80)
     print("FINAL RANKING BY P&L".center(80))
     print("="*80)
