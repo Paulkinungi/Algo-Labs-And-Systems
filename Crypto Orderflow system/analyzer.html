@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analyzer - CryptoFlow Analytics</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=JetBrains+Mono:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="analyzer.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container nav-container">
+            <div class="nav-brand">
+                <span class="brand-icon">⚡</span>
+                <span class="brand-text">CryptoFlow</span>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="index.html" class="nav-link">Home</a></li>
+                <li><a href="dashboard.html" class="nav-link">Dashboard</a></li>
+                <li><a href="analyzer.html" class="nav-link active">Analyzer</a></li>
+                <li><a href="docs.html" class="nav-link">Docs</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="analyzer-main">
+        <div class="container">
+            <div class="analyzer-header">
+                <h1 class="page-title">Historical Data Analyzer</h1>
+                <p class="page-subtitle">
+                    Generate and export cryptocurrency order flow data with custom parameters.
+                    Supports CSV, JSON, and Excel formats for backtesting and analysis.
+                </p>
+            </div>
+
+            <div class="analyzer-layout">
+                <!-- Configuration Panel -->
+                <div class="config-panel">
+                    <div class="panel-section">
+                        <h3 class="section-title">Asset Selection</h3>
+                        <div class="form-group">
+                            <label for="cryptoSelect">Cryptocurrency</label>
+                            <select id="cryptoSelect" class="form-control">
+                                <option value="BTCUSDT">Bitcoin (BTC/USDT)</option>
+                                <option value="ETHUSDT">Ethereum (ETH/USDT)</option>
+                                <option value="SOLUSDT">Solana (SOL/USDT)</option>
+                                <option value="BNBUSDT">Binance Coin (BNB/USDT)</option>
+                                <option value="XRPUSDT">Ripple (XRP/USDT)</option>
+                                <option value="ADAUSDT">Cardano (ADA/USDT)</option>
+                                <option value="DOGEUSDT">Dogecoin (DOGE/USDT)</option>
+                                <option value="AVAXUSDT">Avalanche (AVAX/USDT)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="panel-section">
+                        <h3 class="section-title">Timeframe</h3>
+                        <div class="timeframe-grid">
+                            <button class="timeframe-option" data-value="1m">1m</button>
+                            <button class="timeframe-option" data-value="5m">5m</button>
+                            <button class="timeframe-option" data-value="15m">15m</button>
+                            <button class="timeframe-option" data-value="30m">30m</button>
+                            <button class="timeframe-option active" data-value="1h">1h</button>
+                            <button class="timeframe-option" data-value="4h">4h</button>
+                            <button class="timeframe-option" data-value="1d">1d</button>
+                        </div>
+                    </div>
+
+                    <div class="panel-section">
+                        <h3 class="section-title">Time Period</h3>
+                        <div class="quick-select">
+                            <button class="quick-btn" data-period="30m">Last 30m</button>
+                            <button class="quick-btn" data-period="2h">Last 2h</button>
+                            <button class="quick-btn" data-period="1d">Last 24h</button>
+                            <button class="quick-btn" data-period="3d">Last 3 days</button>
+                            <button class="quick-btn" data-period="7d">Last 7 days</button>
+                        </div>
+                        
+                        <div class="custom-range">
+                            <div class="form-group">
+                                <label for="startDate">Start Date</label>
+                                <input type="datetime-local" id="startDate" class="form-control">
+                            </div>
+                            <div class="form-group">
+                                <label for="endDate">End Date</label>
+                                <input type="datetime-local" id="endDate" class="form-control">
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="customPeriod">Or Enter Custom Format</label>
+                            <input type="text" id="customPeriod" class="form-control" 
+                                   placeholder="e.g., 30m, 2h, 2024-01-15 09:30:2024-01-15 16:30">
+                            <small class="form-hint">
+                                Supported: 30m, 2h, 3d (relative) | YYYY-MM-DD:YYYY-MM-DD (date range) | 
+                                "YYYY-MM-DD HH:MM:YYYY-MM-DD HH:MM" (datetime range)
+                            </small>
+                        </div>
+                    </div>
+
+                    <div class="panel-section">
+                        <h3 class="section-title">Export Format</h3>
+                        <div class="format-grid">
+                            <label class="format-option">
+                                <input type="radio" name="format" value="csv" checked>
+                                <span class="format-card">
+                                    <span class="format-icon">📊</span>
+                                    <span class="format-name">CSV</span>
+                                    <span class="format-desc">For spreadsheets</span>
+                                </span>
+                            </label>
+                            <label class="format-option">
+                                <input type="radio" name="format" value="json">
+                                <span class="format-card">
+                                    <span class="format-icon">{ }</span>
+                                    <span class="format-name">JSON</span>
+                                    <span class="format-desc">For programming</span>
+                                </span>
+                            </label>
+                            <label class="format-option">
+                                <input type="radio" name="format" value="excel">
+                                <span class="format-card">
+                                    <span class="format-icon">📈</span>
+                                    <span class="format-name">Excel</span>
+                                    <span class="format-desc">For analysis</span>
+                                </span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <button id="generateBtn" class="btn btn-primary btn-block">
+                        <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                            <path d="M10 3v14m0-14l-4 4m4-4l4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                        </svg>
+                        <span>Generate Data</span>
+                    </button>
+                </div>
+
+                <!-- Results Panel -->
+                <div class="results-panel">
+                    <div class="results-placeholder" id="resultsPlaceholder">
+                        <div class="placeholder-icon">📊</div>
+                        <h3>Ready to Analyze</h3>
+                        <p>Configure your parameters and click "Generate Data" to fetch historical order flow data from Binance.</p>
+                        <ul class="placeholder-features">
+                            <li>✓ Real historical OHLCV data</li>
+                            <li>✓ Calculated order flow metrics</li>
+                            <li>✓ Buy/Sell volume separation</li>
+                            <li>✓ Cumulative delta tracking</li>
+                            <li>✓ Export in multiple formats</li>
+                        </ul>
+                    </div>
+
+                    <div class="results-content" id="resultsContent" style="display: none;">
+                        <div class="results-header">
+                            <h3>Analysis Results</h3>
+                            <button id="downloadBtn" class="btn btn-primary">
+                                <svg width="16" height="16" viewBox="0 0 20 20" fill="none">
+                                    <path d="M3 17h14M10 3v10m0 0l-4-4m4 4l4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                                </svg>
+                                Download
+                            </button>
+                        </div>
+
+                        <div class="stats-grid">
+                            <div class="stat-box">
+                                <div class="stat-label">Total Candles</div>
+                                <div class="stat-value" id="statCandles">-</div>
+                            </div>
+                            <div class="stat-box">
+                                <div class="stat-label">Total Trades</div>
+                                <div class="stat-value" id="statTrades">-</div>
+                            </div>
+                            <div class="stat-box">
+                                <div class="stat-label">Buy Volume</div>
+                                <div class="stat-value" id="statBuyVol">-</div>
+                            </div>
+                            <div class="stat-box">
+                                <div class="stat-label">Sell Volume</div>
+                                <div class="stat-value" id="statSellVol">-</div>
+                            </div>
+                            <div class="stat-box">
+                                <div class="stat-label">Net Delta</div>
+                                <div class="stat-value" id="statDelta">-</div>
+                            </div>
+                            <div class="stat-box">
+                                <div class="stat-label">Time Range</div>
+                                <div class="stat-value" id="statRange">-</div>
+                            </div>
+                        </div>
+
+                        <div class="preview-section">
+                            <h4>Data Preview</h4>
+                            <div class="table-container">
+                                <table class="data-table" id="dataPreview">
+                                    <!-- Populated by JS -->
+                                </table>
+                            </div>
+                        </div>
+
+                        <div class="chart-preview">
+                            <h4>Price Overview</h4>
+                            <canvas id="previewChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="loading-overlay" id="loadingOverlay" style="display: none;">
+                        <div class="spinner"></div>
+                        <p>Fetching and processing data...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Instructions -->
+            <div class="instructions-section">
+                <h2>How to Use</h2>
+                <div class="instructions-grid">
+                    <div class="instruction-card">
+                        <div class="instruction-number">1</div>
+                        <h3>Select Asset</h3>
+                        <p>Choose from 8 supported cryptocurrencies including BTC, ETH, SOL, and more.</p>
+                    </div>
+                    <div class="instruction-card">
+                        <div class="instruction-number">2</div>
+                        <h3>Choose Timeframe</h3>
+                        <p>Select timeframe from 1 minute to 1 day intervals for your analysis.</p>
+                    </div>
+                    <div class="instruction-card">
+                        <div class="instruction-number">3</div>
+                        <h3>Set Time Period</h3>
+                        <p>Use quick selects or enter custom date ranges for historical data.</p>
+                    </div>
+                    <div class="instruction-card">
+                        <div class="instruction-number">4</div>
+                        <h3>Export Data</h3>
+                        <p>Download in CSV, JSON, or Excel format for further analysis.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container footer-container">
+            <div class="footer-brand">
+                <span class="brand-icon">⚡</span>
+                <span class="brand-text">CryptoFlow Analytics</span>
+            </div>
+            <div class="footer-links">
+                <a href="dashboard.html">Dashboard</a>
+                <a href="analyzer.html">Analyzer</a>
+                <a href="docs.html">Documentation</a>
+                <a href="#">GitHub</a>
+            </div>
+            <div class="footer-text">
+                © 2026 CryptoFlow Analytics. Real-time data from Binance Exchange.
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="analyzer.js"></script>
+</body>
+</html>

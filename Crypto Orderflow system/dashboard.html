@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - CryptoFlow Analytics</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=JetBrains+Mono:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container nav-container">
+            <div class="nav-brand">
+                <span class="brand-icon">⚡</span>
+                <span class="brand-text">CryptoFlow</span>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="index.html" class="nav-link">Home</a></li>
+                <li><a href="dashboard.html" class="nav-link active">Dashboard</a></li>
+                <li><a href="analyzer.html" class="nav-link">Analyzer</a></li>
+                <li><a href="docs.html" class="nav-link">Docs</a></li>
+            </ul>
+            <div class="status-indicator">
+                <span class="status-dot"></span>
+                <span>LIVE</span>
+            </div>
+        </div>
+    </nav>
+
+    <div class="dashboard-layout">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h3>Markets</h3>
+            </div>
+            <div class="market-list">
+                <div class="market-item active" data-symbol="BTCUSDT">
+                    <div class="market-info">
+                        <div class="market-symbol">BTC/USDT</div>
+                        <div class="market-name">Bitcoin</div>
+                    </div>
+                    <div class="market-price">
+                        <div class="price">$--,---</div>
+                        <div class="change positive">+0.00%</div>
+                    </div>
+                </div>
+                <div class="market-item" data-symbol="ETHUSDT">
+                    <div class="market-info">
+                        <div class="market-symbol">ETH/USDT</div>
+                        <div class="market-name">Ethereum</div>
+                    </div>
+                    <div class="market-price">
+                        <div class="price">$--,---</div>
+                        <div class="change positive">+0.00%</div>
+                    </div>
+                </div>
+                <div class="market-item" data-symbol="SOLUSDT">
+                    <div class="market-info">
+                        <div class="market-symbol">SOL/USDT</div>
+                        <div class="market-name">Solana</div>
+                    </div>
+                    <div class="market-price">
+                        <div class="price">$--,---</div>
+                        <div class="change positive">+0.00%</div>
+                    </div>
+                </div>
+                <div class="market-item" data-symbol="BNBUSDT">
+                    <div class="market-info">
+                        <div class="market-symbol">BNB/USDT</div>
+                        <div class="market-name">Binance Coin</div>
+                    </div>
+                    <div class="market-price">
+                        <div class="price">$--,---</div>
+                        <div class="change positive">+0.00%</div>
+                    </div>
+                </div>
+                <div class="market-item" data-symbol="XRPUSDT">
+                    <div class="market-info">
+                        <div class="market-symbol">XRP/USDT</div>
+                        <div class="market-name">Ripple</div>
+                    </div>
+                    <div class="market-price">
+                        <div class="price">$--,---</div>
+                        <div class="change positive">+0.00%</div>
+                    </div>
+                </div>
+                <div class="market-item" data-symbol="ADAUSDT">
+                    <div class="market-info">
+                        <div class="market-symbol">ADA/USDT</div>
+                        <div class="market-name">Cardano</div>
+                    </div>
+                    <div class="market-price">
+                        <div class="price">$--,---</div>
+                        <div class="change positive">+0.00%</div>
+                    </div>
+                </div>
+                <div class="market-item" data-symbol="DOGEUSDT">
+                    <div class="market-info">
+                        <div class="market-symbol">DOGE/USDT</div>
+                        <div class="market-name">Dogecoin</div>
+                    </div>
+                    <div class="market-price">
+                        <div class="price">$--,---</div>
+                        <div class="change positive">+0.00%</div>
+                    </div>
+                </div>
+                <div class="market-item" data-symbol="AVAXUSDT">
+                    <div class="market-info">
+                        <div class="market-symbol">AVAX/USDT</div>
+                        <div class="market-name">Avalanche</div>
+                    </div>
+                    <div class="market-price">
+                        <div class="price">$--,---</div>
+                        <div class="change positive">+0.00%</div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="dashboard-main">
+            <!-- Header -->
+            <div class="dashboard-header">
+                <div class="header-info">
+                    <h1 class="market-title">BTC/USDT</h1>
+                    <div class="header-stats">
+                        <div class="stat">
+                            <span class="stat-label">Price</span>
+                            <span class="stat-value" id="currentPrice">$--,---</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-label">24h Change</span>
+                            <span class="stat-value" id="priceChange">+0.00%</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-label">24h Volume</span>
+                            <span class="stat-value" id="volume">--</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-label">Spread</span>
+                            <span class="stat-value" id="spread">$0.00</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="timeframe-selector">
+                    <button class="timeframe-btn" data-timeframe="1m">1m</button>
+                    <button class="timeframe-btn" data-timeframe="5m">5m</button>
+                    <button class="timeframe-btn active" data-timeframe="15m">15m</button>
+                    <button class="timeframe-btn" data-timeframe="1h">1h</button>
+                    <button class="timeframe-btn" data-timeframe="4h">4h</button>
+                    <button class="timeframe-btn" data-timeframe="1d">1d</button>
+                </div>
+            </div>
+
+            <!-- Charts Grid -->
+            <div class="charts-grid">
+                <!-- Price Chart -->
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3>Price Chart</h3>
+                        <div class="chart-legend">
+                            <span class="legend-item">
+                                <span class="legend-color" style="background: #00ff88;"></span>
+                                OHLC
+                            </span>
+                        </div>
+                    </div>
+                    <div class="chart-body">
+                        <canvas id="priceChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Cumulative Delta Chart -->
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3>Cumulative Delta</h3>
+                        <div class="chart-legend">
+                            <span class="legend-item">
+                                <span class="legend-color" style="background: #0a84ff;"></span>
+                                Delta
+                            </span>
+                        </div>
+                    </div>
+                    <div class="chart-body">
+                        <canvas id="deltaChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Volume Chart -->
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3>Volume Analysis</h3>
+                        <div class="chart-legend">
+                            <span class="legend-item">
+                                <span class="legend-color" style="background: #00ff88;"></span>
+                                Buy Volume
+                            </span>
+                            <span class="legend-item">
+                                <span class="legend-color" style="background: #ff0055;"></span>
+                                Sell Volume
+                            </span>
+                        </div>
+                    </div>
+                    <div class="chart-body">
+                        <canvas id="volumeChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Order Book -->
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3>Order Book</h3>
+                        <div class="orderbook-depth">
+                            <span>Depth: 20 levels</span>
+                        </div>
+                    </div>
+                    <div class="chart-body">
+                        <div class="orderbook-container">
+                            <div class="orderbook-header">
+                                <span>Price</span>
+                                <span>Amount</span>
+                                <span>Total</span>
+                            </div>
+                            <div class="orderbook-asks" id="orderbookAsks">
+                                <!-- Populated by JS -->
+                            </div>
+                            <div class="orderbook-spread">
+                                <span>Spread</span>
+                                <span id="orderbookSpread">$0.00</span>
+                            </div>
+                            <div class="orderbook-bids" id="orderbookBids">
+                                <!-- Populated by JS -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Trades -->
+            <div class="trades-section">
+                <div class="section-header">
+                    <h3>Recent Trades</h3>
+                    <div class="trades-stats">
+                        <span>Buy Volume: <strong id="buyVolume">0.00</strong></span>
+                        <span>Sell Volume: <strong id="sellVolume">0.00</strong></span>
+                        <span>Delta: <strong id="tradeDelta">0.00</strong></span>
+                    </div>
+                </div>
+                <div class="trades-table">
+                    <div class="trades-header">
+                        <span>Time</span>
+                        <span>Price</span>
+                        <span>Amount</span>
+                        <span>Side</span>
+                        <span>Total</span>
+                    </div>
+                    <div class="trades-body" id="tradesBody">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="dashboard.js"></script>
+</body>
+</html>

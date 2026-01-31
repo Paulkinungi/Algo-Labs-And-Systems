@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Documentation - CryptoFlow Analytics</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=JetBrains+Mono:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="docs.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container nav-container">
+            <div class="nav-brand">
+                <span class="brand-icon">⚡</span>
+                <span class="brand-text">CryptoFlow</span>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="index.html" class="nav-link">Home</a></li>
+                <li><a href="dashboard.html" class="nav-link">Dashboard</a></li>
+                <li><a href="analyzer.html" class="nav-link">Analyzer</a></li>
+                <li><a href="docs.html" class="nav-link active">Docs</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <div class="docs-layout">
+        <!-- Sidebar -->
+        <aside class="docs-sidebar">
+            <nav class="docs-nav">
+                <a href="#introduction" class="docs-nav-link">Introduction</a>
+                <a href="#getting-started" class="docs-nav-link">Getting Started</a>
+                <a href="#features" class="docs-nav-link">Features</a>
+                <a href="#dashboard" class="docs-nav-link">Dashboard Guide</a>
+                <a href="#analyzer" class="docs-nav-link">Analyzer Guide</a>
+                <a href="#python-api" class="docs-nav-link">Python API</a>
+                <a href="#data-formats" class="docs-nav-link">Data Formats</a>
+                <a href="#examples" class="docs-nav-link">Examples</a>
+                <a href="#faq" class="docs-nav-link">FAQ</a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="docs-main">
+            <div class="docs-header">
+                <h1>Documentation</h1>
+                <p>Complete guide to using CryptoFlow Analytics</p>
+            </div>
+
+            <section id="introduction" class="docs-section">
+                <h2>Introduction</h2>
+                <p>CryptoFlow Analytics is a professional cryptocurrency order flow analysis platform that provides real-time and historical market data from Binance Exchange. Track cumulative delta, volume profiles, and order book dynamics across 8 major cryptocurrencies.</p>
+                
+                <div class="info-box">
+                    <strong>🔴 LIVE DATA</strong>
+                    <p>All data is fetched in real-time from Binance's public API and WebSocket streams. No mock or simulated data.</p>
+                </div>
+            </section>
+
+            <section id="getting-started" class="docs-section">
+                <h2>Getting Started</h2>
+                <h3>Web Interface</h3>
+                <p>Simply open the website in your browser and navigate to the Dashboard to start analyzing live order flow.</p>
+                
+                <h3>Python Script Setup</h3>
+                <p>For historical data extraction and advanced analysis, use the included Python script:</p>
+                
+                <div class="code-block">
+                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                    <pre><code># Install dependencies
+pip install ccxt pandas openpyxl --break-system-packages
+
+# Run the script
+python crypto_orderflow.py</code></pre>
+                </div>
+
+                <h3>Requirements</h3>
+                <ul>
+                    <li>Python 3.8 or higher</li>
+                    <li>Internet connection for API access</li>
+                    <li>Modern web browser (Chrome, Firefox, Safari, Edge)</li>
+                </ul>
+            </section>
+
+            <section id="features" class="docs-section">
+                <h2>Key Features</h2>
+                
+                <div class="feature-grid">
+                    <div class="feature-doc">
+                        <h3>📊 Real-Time Order Flow</h3>
+                        <p>Live cumulative delta tracking with buy/sell volume separation. Identifies institutional accumulation and distribution patterns.</p>
+                    </div>
+                    <div class="feature-doc">
+                        <h3>📈 Multi-Timeframe Analysis</h3>
+                        <p>Analyze order flow across 7 timeframes: 1m, 5m, 15m, 30m, 1h, 4h, 1d</p>
+                    </div>
+                    <div class="feature-doc">
+                        <h3>💹 Order Book Depth</h3>
+                        <p>Live order book showing top 20 bid/ask levels with liquidity visualization.</p>
+                    </div>
+                    <div class="feature-doc">
+                        <h3>💾 Data Export</h3>
+                        <p>Export historical data in CSV, JSON, or Excel formats.</p>
+                    </div>
+                </div>
+            </section>
+
+            <section id="dashboard" class="docs-section">
+                <h2>Dashboard Guide</h2>
+                <p>The dashboard provides real-time market analysis with live charts and order flow data.</p>
+                
+                <h3>Components</h3>
+                <ul>
+                    <li><strong>Market Selector:</strong> Choose from 8 cryptocurrencies (BTC, ETH, SOL, BNB, XRP, ADA, DOGE, AVAX)</li>
+                    <li><strong>Price Chart:</strong> Real-time OHLC candlestick data</li>
+                    <li><strong>Cumulative Delta:</strong> Net buying/selling pressure over time</li>
+                    <li><strong>Volume Analysis:</strong> Buy vs sell volume breakdown</li>
+                    <li><strong>Order Book:</strong> Live bid/ask depth with spread</li>
+                    <li><strong>Trade Feed:</strong> Recent trades with side classification</li>
+                </ul>
+
+                <h3>Understanding Order Flow</h3>
+                <p><strong>Cumulative Delta</strong> tracks the running total of buy volume minus sell volume:</p>
+                <ul>
+                    <li>Rising delta = Accumulation (buying pressure)</li>
+                    <li>Falling delta = Distribution (selling pressure)</li>
+                    <li>Divergence from price = Potential reversal signal</li>
+                </ul>
+            </section>
+
+            <section id="analyzer" class="docs-section">
+                <h2>Analyzer Guide</h2>
+                <p>The Analyzer allows you to fetch and export historical order flow data with custom parameters.</p>
+                
+                <h3>Step-by-Step</h3>
+                <ol>
+                    <li><strong>Select Asset:</strong> Choose cryptocurrency to analyze</li>
+                    <li><strong>Choose Timeframe:</strong> Select candlestick interval (1m - 1d)</li>
+                    <li><strong>Set Time Period:</strong> Use quick selects or custom date range</li>
+                    <li><strong>Pick Export Format:</strong> CSV, JSON, or Excel</li>
+                    <li><strong>Generate Data:</strong> Click to fetch and process</li>
+                    <li><strong>Download:</strong> Export processed data</li>
+                </ol>
+
+                <h3>Time Period Formats</h3>
+                <div class="code-block">
+                    <pre><code># Relative time (from now)
+30m          # Last 30 minutes
+2h           # Last 2 hours
+3d           # Last 3 days
+
+# Date range
+2024-01-15:2024-01-20
+
+# Date + Time range
+2024-01-15 09:30:2024-01-15 16:30
+
+# Time only (today)
+09:30:16:30</code></pre>
+                </div>
+            </section>
+
+            <section id="python-api" class="docs-section">
+                <h2>Python Script API</h2>
+                <p>Use the command-line script for automated data collection and analysis.</p>
+                
+                <h3>Interactive Mode</h3>
+                <div class="code-block">
+                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                    <pre><code>python crypto_orderflow.py</code></pre>
+                </div>
+
+                <h3>Command-Line Arguments</h3>
+                <div class="code-block">
+                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                    <pre><code># Basic usage
+python crypto_orderflow.py --symbol BTC/USDT --timeframe 1h --period 2h
+
+# Specific date range
+python crypto_orderflow.py \
+  --symbol ETH/USDT \
+  --timeframe 15m \
+  --period "2024-01-15 09:30:2024-01-15 16:30" \
+  --format json
+
+# Custom output file
+python crypto_orderflow.py \
+  --symbol SOL/USDT \
+  --timeframe 5m \
+  --period 1d \
+  --output my_analysis.xlsx \
+  --format excel</code></pre>
+                </div>
+
+                <h3>Available Parameters</h3>
+                <table class="params-table">
+                    <thead>
+                        <tr>
+                            <th>Parameter</th>
+                            <th>Description</th>
+                            <th>Example</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><code>--symbol</code></td>
+                            <td>Trading pair</td>
+                            <td>BTC/USDT, ETH/USDT</td>
+                        </tr>
+                        <tr>
+                            <td><code>--timeframe</code></td>
+                            <td>Candle interval</td>
+                            <td>1m, 5m, 1h, 1d</td>
+                        </tr>
+                        <tr>
+                            <td><code>--period</code></td>
+                            <td>Time range</td>
+                            <td>30m, 2h, 3d</td>
+                        </tr>
+                        <tr>
+                            <td><code>--format</code></td>
+                            <td>Export format</td>
+                            <td>csv, json, excel</td>
+                        </tr>
+                        <tr>
+                            <td><code>--output</code></td>
+                            <td>Output filename</td>
+                            <td>my_data.csv</td>
+                        </tr>
+                        <tr>
+                            <td><code>--exchange</code></td>
+                            <td>Exchange name</td>
+                            <td>binance (default)</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </section>
+
+            <section id="data-formats" class="docs-section">
+                <h2>Data Formats</h2>
+                
+                <h3>CSV Format</h3>
+                <p>Comma-separated values with headers. Best for Excel and data analysis.</p>
+                <div class="code-block">
+                    <pre><code>timestamp,open,high,low,close,volume,buy_volume,sell_volume,delta
+2024-01-15 10:00:00,43250.00,43350.00,43200.00,43300.00,125.5,65.2,60.3,4.9</code></pre>
+                </div>
+
+                <h3>JSON Format</h3>
+                <p>Structured JSON for programming and API integration.</p>
+                <div class="code-block">
+                    <pre><code>{
+  "candles": [
+    {
+      "timestamp": "2024-01-15T10:00:00Z",
+      "open": 43250.00,
+      "high": 43350.00,
+      "low": 43200.00,
+      "close": 43300.00,
+      "volume": 125.5,
+      "buy_volume": 65.2,
+      "sell_volume": 60.3,
+      "delta": 4.9
+    }
+  ],
+  "stats": {
+    "total_buy_volume": 1250.5,
+    "total_sell_volume": 1180.2,
+    "net_delta": 70.3
+  }
+}</code></pre>
+                </div>
+            </section>
+
+            <section id="examples" class="docs-section">
+                <h2>Examples</h2>
+                
+                <h3>Find Accumulation Zones</h3>
+                <p>Use cumulative delta to identify where institutions are accumulating:</p>
+                <ol>
+                    <li>Open Dashboard and select Bitcoin</li>
+                    <li>Switch to 1h or 4h timeframe</li>
+                    <li>Look for rising cumulative delta during price consolidation</li>
+                    <li>Rising delta + flat price = Strong accumulation</li>
+                </ol>
+
+                <h3>Analyze Intraday Trading</h3>
+                <p>Export specific trading session data:</p>
+                <div class="code-block">
+                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                    <pre><code>python crypto_orderflow.py \
+  --symbol BTC/USDT \
+  --timeframe 5m \
+  --period "2024-01-15 09:30:2024-01-15 16:30" \
+  --format csv</code></pre>
+                </div>
+
+                <h3>Backtest Strategy</h3>
+                <p>Fetch historical data for backtesting:</p>
+                <div class="code-block">
+                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+                    <pre><code>python crypto_orderflow.py \
+  --symbol ETH/USDT \
+  --timeframe 1h \
+  --period 30d \
+  --format json \
+  --output eth_30d_data.json</code></pre>
+                </div>
+            </section>
+
+            <section id="faq" class="docs-section">
+                <h2>Frequently Asked Questions</h2>
+                
+                <div class="faq-item">
+                    <h3>Is the data real or simulated?</h3>
+                    <p>All data is 100% real and fetched directly from Binance's public API. No mock or simulated data is used.</p>
+                </div>
+
+                <div class="faq-item">
+                    <h3>What cryptocurrencies are supported?</h3>
+                    <p>Currently supports: Bitcoin (BTC), Ethereum (ETH), Solana (SOL), Binance Coin (BNB), Ripple (XRP), Cardano (ADA), Dogecoin (DOGE), and Avalanche (AVAX).</p>
+                </div>
+
+                <div class="faq-item">
+                    <h3>How far back can I fetch historical data?</h3>
+                    <p>Binance API limits vary by timeframe. Generally: 1m/5m (few days), 1h (weeks), 1d (years). The script will fetch maximum available data within your specified range.</p>
+                </div>
+
+                <div class="faq-item">
+                    <h3>Can I use this for automated trading?</h3>
+                    <p>This tool is for analysis only. For automated trading, you'd need to implement trading logic separately using Binance's authenticated API endpoints.</p>
+                </div>
+
+                <div class="faq-item">
+                    <h3>What is cumulative delta?</h3>
+                    <p>Cumulative delta is the running sum of buy volume minus sell volume. It shows net buying/selling pressure over time and can reveal institutional accumulation or distribution.</p>
+                </div>
+
+                <div class="faq-item">
+                    <h3>Do I need an API key?</h3>
+                    <p>No! This application uses Binance's public market data endpoints which don't require authentication.</p>
+                </div>
+            </section>
+
+            <div class="docs-footer">
+                <p>Need help? Check out our <a href="#">GitHub repository</a> or contact support.</p>
+            </div>
+        </main>
+    </div>
+
+    <script src="docs.js"></script>
+</body>
+</html>

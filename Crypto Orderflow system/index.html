@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CryptoFlow Analytics - Professional Order Flow Analysis</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=JetBrains+Mono:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container nav-container">
+            <div class="nav-brand">
+                <span class="brand-icon">⚡</span>
+                <span class="brand-text">CryptoFlow</span>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="index.html" class="nav-link active">Home</a></li>
+                <li><a href="dashboard.html" class="nav-link">Dashboard</a></li>
+                <li><a href="analyzer.html" class="nav-link">Analyzer</a></li>
+                <li><a href="docs.html" class="nav-link">Docs</a></li>
+            </ul>
+            <a href="dashboard.html" class="btn btn-primary">Launch App</a>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="gradient-orb orb-1"></div>
+        <div class="gradient-orb orb-2"></div>
+        <div class="gradient-orb orb-3"></div>
+        
+        <div class="container hero-container">
+            <div class="hero-content">
+                <div class="hero-badge">
+                    <span class="badge-dot"></span>
+                    <span>LIVE DATA FROM BINANCE</span>
+                </div>
+                <h1 class="hero-title">
+                    Real-Time<br>
+                    <span class="gradient-text">Order Flow</span><br>
+                    Analytics
+                </h1>
+                <p class="hero-description">
+                    Professional cryptocurrency market analysis with institutional-grade
+                    order flow data. Track cumulative delta, volume profiles, and real-time
+                    order book dynamics across 8 major cryptocurrencies.
+                </p>
+                <div class="hero-actions">
+                    <a href="dashboard.html" class="btn btn-primary btn-lg">
+                        <span>Start Analyzing</span>
+                        <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                            <path d="M4 10h12m0 0l-6-6m6 6l-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                        </svg>
+                    </a>
+                    <a href="docs.html" class="btn btn-secondary btn-lg">View Documentation</a>
+                </div>
+                <div class="hero-stats">
+                    <div class="stat-item">
+                        <div class="stat-value" data-target="8">0</div>
+                        <div class="stat-label">Cryptocurrencies</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" data-target="1000">0+</div>
+                        <div class="stat-label">Trades/Min</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" data-target="99">0.00%</div>
+                        <div class="stat-label">Uptime</div>
+                    </div>
+                </div>
+            </div>
+            <div class="hero-visual">
+                <div class="chart-container">
+                    <canvas id="heroChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="features">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">Institutional-Grade Features</h2>
+                <p class="section-subtitle">Everything you need for professional order flow analysis</p>
+            </div>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">📊</div>
+                    <h3 class="feature-title">Real-Time Order Flow</h3>
+                    <p class="feature-description">
+                        Live cumulative delta tracking with buy/sell volume separation. 
+                        Identify institutional accumulation and distribution in real-time.
+                    </p>
+                    <ul class="feature-list">
+                        <li>Cumulative Delta Tracking</li>
+                        <li>Buy/Sell Volume Analysis</li>
+                        <li>Order Imbalance Detection</li>
+                    </ul>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">📈</div>
+                    <h3 class="feature-title">Multi-Timeframe Analysis</h3>
+                    <p class="feature-description">
+                        Analyze order flow across 7 timeframes from 1-minute scalping 
+                        to daily position trading. Align multiple timeframes for confluence.
+                    </p>
+                    <ul class="feature-list">
+                        <li>1m, 5m, 15m, 30m Timeframes</li>
+                        <li>1h, 4h, 1d Analysis</li>
+                        <li>Historical Data Access</li>
+                    </ul>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">💹</div>
+                    <h3 class="feature-title">Order Book Depth</h3>
+                    <p class="feature-description">
+                        Live order book visualization showing top 20 bid/ask levels. 
+                        Monitor liquidity clusters and support/resistance zones.
+                    </p>
+                    <ul class="feature-list">
+                        <li>Real-Time Order Book</li>
+                        <li>Bid/Ask Spread Analysis</li>
+                        <li>Liquidity Heatmap</li>
+                    </ul>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">⚡</div>
+                    <h3 class="feature-title">Live Trade Feed</h3>
+                    <p class="feature-description">
+                        Stream real-time trades with buy/sell classification. 
+                        Track large trades and aggressive order flow in milliseconds.
+                    </p>
+                    <ul class="feature-list">
+                        <li>Real-Time Trade Stream</li>
+                        <li>Aggressive Buy/Sell Tags</li>
+                        <li>Large Trade Alerts</li>
+                    </ul>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">📉</div>
+                    <h3 class="feature-title">Volume Profile</h3>
+                    <p class="feature-description">
+                        Advanced volume analysis with price-level aggregation. 
+                        Identify value areas and high-volume nodes for better entries.
+                    </p>
+                    <ul class="feature-list">
+                        <li>Volume at Price</li>
+                        <li>Point of Control (POC)</li>
+                        <li>Value Area High/Low</li>
+                    </ul>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">💾</div>
+                    <h3 class="feature-title">Data Export</h3>
+                    <p class="feature-description">
+                        Export order flow data in CSV, JSON, or Excel formats. 
+                        Integrate with your own analysis tools and backtesting systems.
+                    </p>
+                    <ul class="feature-list">
+                        <li>CSV/JSON/Excel Export</li>
+                        <li>Custom Date Ranges</li>
+                        <li>API Integration Ready</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Supported Assets -->
+    <section class="assets">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">Supported Assets</h2>
+                <p class="section-subtitle">Track order flow across major cryptocurrencies</p>
+            </div>
+            <div class="assets-grid">
+                <div class="asset-card">
+                    <div class="asset-symbol">BTC</div>
+                    <div class="asset-name">Bitcoin</div>
+                    <div class="asset-price" data-symbol="BTCUSDT">$--,---</div>
+                    <div class="asset-change positive">+0.00%</div>
+                </div>
+                <div class="asset-card">
+                    <div class="asset-symbol">ETH</div>
+                    <div class="asset-name">Ethereum</div>
+                    <div class="asset-price" data-symbol="ETHUSDT">$--,---</div>
+                    <div class="asset-change positive">+0.00%</div>
+                </div>
+                <div class="asset-card">
+                    <div class="asset-symbol">SOL</div>
+                    <div class="asset-name">Solana</div>
+                    <div class="asset-price" data-symbol="SOLUSDT">$--,---</div>
+                    <div class="asset-change positive">+0.00%</div>
+                </div>
+                <div class="asset-card">
+                    <div class="asset-symbol">BNB</div>
+                    <div class="asset-name">Binance Coin</div>
+                    <div class="asset-price" data-symbol="BNBUSDT">$--,---</div>
+                    <div class="asset-change positive">+0.00%</div>
+                </div>
+                <div class="asset-card">
+                    <div class="asset-symbol">XRP</div>
+                    <div class="asset-name">Ripple</div>
+                    <div class="asset-price" data-symbol="XRPUSDT">$--,---</div>
+                    <div class="asset-change positive">+0.00%</div>
+                </div>
+                <div class="asset-card">
+                    <div class="asset-symbol">ADA</div>
+                    <div class="asset-name">Cardano</div>
+                    <div class="asset-price" data-symbol="ADAUSDT">$--,---</div>
+                    <div class="asset-change positive">+0.00%</div>
+                </div>
+                <div class="asset-card">
+                    <div class="asset-symbol">DOGE</div>
+                    <div class="asset-name">Dogecoin</div>
+                    <div class="asset-price" data-symbol="DOGEUSDT">$--,---</div>
+                    <div class="asset-change positive">+0.00%</div>
+                </div>
+                <div class="asset-card">
+                    <div class="asset-symbol">AVAX</div>
+                    <div class="asset-name">Avalanche</div>
+                    <div class="asset-price" data-symbol="AVAXUSDT">$--,---</div>
+                    <div class="asset-change positive">+0.00%</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="cta">
+        <div class="gradient-orb orb-4"></div>
+        <div class="container cta-container">
+            <h2 class="cta-title">Ready to Start Trading Smarter?</h2>
+            <p class="cta-description">
+                Join professional traders using order flow analysis for better entries and exits
+            </p>
+            <a href="dashboard.html" class="btn btn-primary btn-lg">
+                <span>Launch Dashboard</span>
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                    <path d="M4 10h12m0 0l-6-6m6 6l-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+            </a>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container footer-container">
+            <div class="footer-brand">
+                <span class="brand-icon">⚡</span>
+                <span class="brand-text">CryptoFlow Analytics</span>
+            </div>
+            <div class="footer-links">
+                <a href="dashboard.html">Dashboard</a>
+                <a href="analyzer.html">Analyzer</a>
+                <a href="docs.html">Documentation</a>
+                <a href="#">GitHub</a>
+            </div>
+            <div class="footer-text">
+                © 2026 CryptoFlow Analytics. Real-time data from Binance Exchange.
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="landing.js"></script>
+</body>
+</html>
